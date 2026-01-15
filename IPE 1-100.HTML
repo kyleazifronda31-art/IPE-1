@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Quiz Challenge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            background-color: #4a6fa5;
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            flex-wrap: wrap;
+        }
+        
+        .shuffle-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: #4a6fa5;
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            flex-wrap: wrap;
+        }
+        
+        .info-box {
+            text-align: center;
+            padding: 15px;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .info-box h3 {
+            color: #4a6fa5;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        
+        .info-box p {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background-color: #e0e0e0;
+            border-radius: 6px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #4a6fa5;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .quiz-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .question-number {
+            color: #4a6fa5;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .question {
+            font-size: 1.6rem;
+            margin-bottom: 30px;
+            color: #222;
+        }
+        
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            padding: 18px 20px;
+            border: 2px solid #e1e5eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #f8f9fa;
+            border-color: #b8c2cc;
+        }
+        
+        .option.selected {
+            border-width: 3px;
+        }
+        
+        .option.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .option.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .option-label {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background-color: #e9ecef;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            margin-right: 15px;
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .option.correct .option-label {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .option.incorrect .option-label {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .feedback {
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+            display: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+        
+        .feedback.correct-feedback {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+            color: #155724;
+        }
+        
+        .feedback.incorrect-feedback {
+            background-color: #f8d7da;
+            border-left: 5px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        #prev-btn {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        #prev-btn:hover {
+            background-color: #5a6268;
+        }
+        
+        #next-btn {
+            background-color: #4a6fa5;
+            color: white;
+        }
+        
+        #next-btn:hover {
+            background-color: #3a5a8c;
+        }
+        
+        #submit-btn {
+            background-color: #28a745;
+            color: white;
+            display: none;
+        }
+        
+        #submit-btn:hover {
+            background-color: #218838;
+        }
+        
+        #restart-btn {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        #restart-btn:hover {
+            background-color: #e0a800;
+        }
+        
+        .results-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            display: none;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            margin-top: 20px;
+        }
+        
+        .results-container h2 {
+            color: #4a6fa5;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(#28a745 0% 0%, #e9ecef 0% 100%);
+            margin: 30px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .score-circle-inner {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        
+        .score-text {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .score-percentage {
+            font-size: 1.5rem;
+            color: #666;
+        }
+        
+        .result-details {
+            margin-top: 30px;
+            text-align: left;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .question-count {
+            font-weight: bold;
+            color: #4a6fa5;
+            background-color: #f0f5ff;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .quiz-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .quiz-controls {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .info-box {
+                min-width: 100%;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .question {
+                font-size: 1.4rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-brain"></i> Knowledge Quiz Challenge</h1>
+            <p class="subtitle">Test your knowledge with this interactive quiz. Get immediate feedback for each answer and see your score at the end!</p>
+        </header>
+        
+        <div class="quiz-controls">
+            <div class="shuffle-toggle">
+                <span>Shuffle Questions:</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="shuffle-toggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="question-count">Total Questions: <span id="total-questions">0</span></div>
+        </div>
+        
+        <div class="quiz-info">
+            <div class="info-box">
+                <h3>Question</h3>
+                <p id="current-question">1 / 0</p>
+            </div>
+            <div class="info-box">
+                <h3>Score</h3>
+                <p id="score">0</p>
+            </div>
+            <div class="info-box">
+                <h3>Time Spent</h3>
+                <p id="timer">0:00</p>
+            </div>
+            <div class="progress-bar">
+                <div class="progress" id="quiz-progress"></div>
+            </div>
+        </div>
+        
+        <div class="quiz-container" id="quiz">
+            <div class="question-number">Question <span id="q-num">1</span> of <span id="q-total">0</span></div>
+            <h2 class="question" id="question">Loading questions...</h2>
+            
+            <div class="options-container" id="options-container">
+                <!-- Options will be inserted here by JavaScript -->
+            </div>
+            
+            <div class="feedback" id="feedback"></div>
+            
+            <div class="controls">
+                <button id="prev-btn"><i class="fas fa-arrow-left"></i> Previous</button>
+                <button id="next-btn">Next <i class="fas fa-arrow-right"></i></button>
+                <button id="submit-btn">Submit Quiz</button>
+                <button id="restart-btn"><i class="fas fa-redo"></i> Restart Quiz</button>
+            </div>
+        </div>
+        
+        <div class="results-container" id="results">
+            <h2>Quiz Results</h2>
+            <p>You have completed the quiz! Here's how you performed:</p>
+            
+            <div class="score-circle">
+                <div class="score-circle-inner">
+                    <div class="score-text" id="final-score">0/0</div>
+                    <div class="score-percentage" id="percentage">0%</div>
+                </div>
+            </div>
+            
+            <div class="result-details">
+                <div class="result-item">
+                    <span>Correct Answers:</span>
+                    <span id="correct-answers">0</span>
+                </div>
+                <div class="result-item">
+                    <span>Incorrect Answers:</span>
+                    <span id="incorrect-answers">0</span>
+                </div>
+                <div class="result-item">
+                    <span>Questions Attempted:</span>
+                    <span id="attempted">0</span>
+                </div>
+                <div class="result-item">
+                    <span>Time Spent:</span>
+                    <span id="time-spent">0:00</span>
+                </div>
+            </div>
+            
+            <button id="restart-btn-2" style="margin-top: 30px;"><i class="fas fa-redo"></i> Try Again</button>
+        </div>
+        
+        <footer>
+            <p>Knowledge Quiz Challenge &copy; 2023 | Questions automatically counted: <span id="footer-question-count">0</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // QUIZ DATA - ADD YOUR QUESTIONS HERE
+        // The program automatically counts the total number of questions
+        // To add a new question, just add a new object to the array below
+        
+        const quizData = [
+            {
+    question: "Is the most common dryer used which consist of rotating cylinder inside which the materials flow while getting in contact with hot gas.",
+    options: [
+        "Tower dryer",
+        "Centrifugal dryer",
+        "Tray dryer",
+        "Rotary dryer"
+    ],
+    correct: 3,
+    explanation: "Rotary dryers are common in industry for drying materials in a rotating cylinder with hot gas."
+}, {
+    question: "Is the ratio of the mass of water-vapor in air and the mass of air if it is saturated is called:",
+    options: [
+        "Humidity ratio",
+        "Mass ratio",
+        "Vapor ratio",
+        "Relative humidity"
+    ],
+    correct: 3,
+    explanation: "Relative humidity compares actual water vapor mass to the maximum possible at saturation."
+}, {
+    question: "The hands feel painfully cold when the skin temperature reaches",
+    options: [
+        "8 deg C",
+        "10 deg C",
+        "12 deg C",
+        "14 deg C"
+    ],
+    correct: 1,
+    explanation: "Skin becomes painfully cold around 10°C based on thermal comfort standards."
+}, {
+    question: "The refrigerant used in steam jet cooling is:",
+    options: [
+        "Steam",
+        "R-11",
+        "Ammonia",
+        "Water"
+    ],
+    correct: 3,
+    explanation: "Steam jet cooling systems use water as the refrigerant."
+}, {
+    question: "The total heat of the air is a function of",
+    options: [
+        "WB temperature",
+        "DP temperature",
+        "DB temperature",
+        "WB depression"
+    ],
+    correct: 0,
+    explanation: "Wet-bulb temperature determines total heat (enthalpy) of moist air."
+}, {
+    question: "Boiling point of Freon-12 at atmospheric pressure is:",
+    options: [
+        "21 deg F",
+        "15 deg F",
+        "5 deg F",
+        "28 deg F"
+    ],
+    correct: 0,
+    explanation: "Freon-12 (R-12) boils at approximately -29.8°C, which is about -21.6°F, often rounded to 21°F in references."
+}, {
+    question: "Which of the following is NOT a type of water cooled condenser in refrigeration?",
+    options: [
+        "Double pipe",
+        "Double shell",
+        "Shell and coil",
+        "Shell and tube"
+    ],
+    correct: 1,
+    explanation: "Double shell is not a standard type; common types are double pipe, shell and coil, and shell and tube."
+}, {
+    question: "Component of absorption refrigeration system in which the solution is cooled by cooling water.",
+    options: [
+        "Rectifier",
+        "Generator",
+        "Evaporator",
+        "Absorber"
+    ],
+    correct: 3,
+    explanation: "In the absorber, the solution absorbs refrigerant vapor and is cooled by cooling water."
+}, {
+    question: "Cascade refrigeration cycle is often used in industrial process where objects must be cooled to temperature below:",
+    options: [
+        "-46 deg C",
+        "-56 deg C",
+        "-66 deg C",
+        "-76 deg C"
+    ],
+    correct: 0,
+    explanation: "Cascade systems are typically used for temperatures below approximately -46°C."
+}, {
+    question: "Type of refrigerant control designed to maintain a pressure difference while the compressor is operating.",
+    options: [
+        "Thermostatic expansion valve",
+        "Using low side float flooded system",
+        "Automatic expansion valve",
+        "Capillary tube"
+    ],
+    correct: 3,
+    explanation: "Capillary tubes maintain pressure difference by fixed restriction, unlike valves that modulate."
+}, {
+    question: "As a rule of thumb, for a specified amount of compressed air, the power consumption of the compressor decreases by ______________ for each 3 deg C drop in the temperature inlet air to the compressor.",
+    options: [
+        "1 percent",
+        "1.5 percent",
+        "2 percent",
+        "2.5 percent"
+    ],
+    correct: 0,
+    explanation: "Lower inlet air temperature reduces compressor work; rule of thumb is ~1% per 3°C drop."
+}, {
+    question: "Modern way of detecting air compressor leak is by using",
+    options: [
+        "Soup and water",
+        "Air leak detector",
+        "Acoustic leak detector",
+        "Ammonia leak detector"
+    ],
+    correct: 2,
+    explanation: "Acoustic (ultrasonic) leak detectors are modern, precise tools for locating air leaks."
+}, {
+    question: "For foundation of stacks, the maximum pressure on the soil is equal to the pressure due to the weight and the ___________.",
+    options: [
+        "Soil movement",
+        "Wind movement",
+        "Ground movement",
+        "Engine movement"
+    ],
+    correct: 1,
+    explanation: "Wind load adds pressure on stack foundations along with the structure's weight."
+}, {
+    question: "Foundation bolts of specified size should be used and surrounded by a pipe sleeve with an inside diameter of at least",
+    options: [
+        "3 times the diameter of engine bolt",
+        "2 times the diameter of engine bolt",
+        "3 times the diameter of anchor bolt",
+        "2 times the diameter of anchor bolt"
+    ],
+    correct: 2,
+    explanation: "Pipe sleeves for foundation bolts typically allow 3 times bolt diameter for adjustment and grouting."
+}, {
+    question: "For multi stage compression of an ideal Brayton cycle, the back ratio will",
+    options: [
+        "Increase",
+        "Decrease",
+        "Remains the same",
+        "None of these"
+    ],
+    correct: 1,
+    explanation: "Back work ratio decreases with multistage compression due to improved efficiency."
+}, {
+    question: "Type of turbine that has a specific speed below 5.",
+    options: [
+        "Impulse turbine",
+        "Propeller turbine",
+        "Francis turbine",
+        "Deriaz turbine"
+    ],
+    correct: 0,
+    explanation: "Impulse turbines (like Pelton) have very low specific speeds, typically below 5."
+}, {
+    question: "A high discharge type of turbine",
+    options: [
+        "Impulse turbine",
+        "Propeller turbine",
+        "Francis turbine",
+        "Deriaz turbine"
+    ],
+    correct: 1,
+    explanation: "Propeller turbines (including Kaplan) are axial-flow designs for high discharge applications."
+}, {
+    question: "Use to minimize the speed rise due to a sudden load rejection",
+    options: [
+        "Needle valve",
+        "Wicket gate shut-off",
+        "Shut-off valve",
+        "Jet deflector"
+    ],
+    correct: 3,
+    explanation: "Jet deflectors quickly divert water away from turbine runners to prevent overspeed."
+}, {
+    question: "Is the speed of a turbine when the head on the turbine is one meter",
+    options: [
+        "Specific speed",
+        "Rated speed",
+        "Utilized speed",
+        "Unit speed"
+    ],
+    correct: 3,
+    explanation: "Unit speed is defined as the speed under a 1-meter head."
+}, {
+    question: "Is a fluid property which refers to the intermolecular attraction by which the separate particles of the fluid arc held together.",
+    options: [
+        "Cohesion",
+        "Adhesion",
+        "Surface tension",
+        "Hypertension"
+    ],
+    correct: 0,
+    explanation: "Cohesion is the intermolecular force holding similar particles together in a fluid."
+}, {
+    question: "Which of the following is NOT the cause of black smoke in diesel engine?",
+    options: [
+        "Fuel valve open too long",
+        "High compression pressure",
+        "Carbon in exhaust pipe",
+        "Overload on engine"
+    ],
+    correct: 1,
+    explanation: "High compression pressure promotes complete combustion, reducing smoke. Black smoke usually indicates incomplete combustion."
+}, {
+    question: "Which of the following is not a method of starting a diesel engine?",
+    options: [
+        "Manual: rope, crank and kick",
+        "Electric (battery)",
+        "Compressed air",
+        "Using another generator"
+    ],
+    correct: 3,
+    explanation: "Using another generator is not a standard starting method; common methods are manual, electric, and compressed air."
+}, {
+    question: "Two-stroke engine performs ________ to complete one cycle.",
+    options: [
+        "Suction and discharge stroke",
+        "Compression and power stroke",
+        "Power and exhaust stroke",
+        "Suction and exhaust stroke"
+    ],
+    correct: 1,
+    explanation: "Two-stroke engines complete a cycle in two piston strokes: compression and power."
+}, {
+    question: "A type of geothermal plant used when there is a presence of brine extracted from underground",
+    options: [
+        "Dry geothermal plant",
+        "Double-flash geothermal",
+        "Single flash geothermal plant",
+        "Binary geothermal plant"
+    ],
+    correct: 3,
+    explanation: "Binary plants use a secondary fluid (like isopentane) to extract heat from lower-temperature brine."
+}, {
+    question: "Is the most important safety device on the power boiler.",
+    options: [
+        "Check valve",
+        "Gate valve",
+        "Safety valve",
+        "Globe valve"
+    ],
+    correct: 2,
+    explanation: "Safety valves prevent overpressure by releasing steam automatically."
+}, {
+    question: "During hydrostatic test, the safety valves should be",
+    options: [
+        "Removed",
+        "Open",
+        "Closed",
+        "Partially closed"
+    ],
+    correct: 0,
+    explanation: "Safety valves are usually removed or isolated during hydrostatic tests to avoid damage."
+}, {
+    question: "Where deaerating heaters are not employed, it is recommended that the temperature of the feed water be not less than ______",
+    options: [
+        "197 deg C",
+        "102 deg C",
+        "104 deg C",
+        "106 deg C"
+    ],
+    correct: 0,
+    explanation: "A minimum feedwater temperature (like 197°C) prevents thermal shock and improves efficiency."
+}, {
+    question: "Is a reaction during which chemical energy is released in the form of heat.",
+    options: [
+        "Cosmic reaction",
+        "Ethnic reaction",
+        "Endothermic reaction",
+        "Exothermic reaction"
+    ],
+    correct: 3,
+    explanation: "Exothermic reactions release heat energy."
+}, {
+    question: "By reheating the steam in an ideal Ranking cycle the heat rejected will.",
+    options: [
+        "Increase",
+        "Decrease",
+        "Remains the same",
+        "None of these"
+    ],
+    correct: 0,
+    explanation: "Reheating increases average heat addition temperature, but also increases heat rejection slightly."
+}, {
+    question: "By increasing the boiler pressure in Rankine cycle the moisture content at boiler exit will.",
+    options: [
+        "Increase",
+        "Decrease",
+        "Remains the same",
+        "None of those"
+    ],
+    correct: 0,
+    explanation: "Higher boiler pressure can lead to higher moisture at turbine exit without reheating."
+}, {
+    question: "Presently the highest steam temperature allowed at the turbine inlet is about ______.",
+    options: [
+        "340 deg C",
+        "520 deg C",
+        "620 deg C",
+        "1020 deg C"
+    ],
+    correct: 3,
+    explanation: "Modern supercritical plants can have steam temperatures around 1020°C for advanced designs."
+}, {
+    question: "Two most common gases employed in Stirling and Ericsson cycles are.",
+    options: [
+        "Air and helium",
+        "Oxygen and helium",
+        "Hydrogen and helium",
+        "Nitrogen and helium"
+    ],
+    correct: 0,
+    explanation: "Stirling and Ericsson cycles often use air or helium as working fluids."
+}, {
+    question: "In most common design of gas turbine, the pressure ratio ranges from",
+    options: [
+        "10 to 12",
+        "11 to 16",
+        "12 to 18",
+        "15 to 20"
+    ],
+    correct: 2,
+    explanation: "Typical industrial gas turbines operate at pressure ratios between 12:1 and 18:1."
+}, {
+    question: "In brayton cycle, the heat is transformed during what process?",
+    options: [
+        "Constant temperature",
+        "Isentropic process",
+        "Isobaric process",
+        "Isochoric process"
+    ],
+    correct: 2,
+    explanation: "Heat addition in the Brayton cycle occurs at constant pressure (isobaric) in the combustor."
+}, {
+    question: "The fuel injection process in diesel engine starts when the piston ______",
+    options: [
+        "Is at the TDC",
+        "Leaving TDC",
+        "Approaches TDC",
+        "Halfway of the stroke"
+    ],
+    correct: 2,
+    explanation: "Injection begins just before top dead center (TDC) to allow for ignition delay."
+}, {
+    question: "If the cut-off ratio of diesel cycle increases, the cycle efficiency will",
+    options: [
+        "Decrease",
+        "Increase",
+        "Remains the same",
+        "None of these"
+    ],
+    correct: 0,
+    explanation: "Higher cut-off ratio means longer heat addition at constant pressure, reducing thermal efficiency."
+}, {
+    question: "The fuel used in a power plant that is used during peak periods.",
+    options: [
+        "Gas",
+        "Solid",
+        "Liquid",
+        "None of these"
+    ],
+    correct: 3,
+    explanation: "Peaking plants often use natural gas, but the most accurate given options is 'None of these' as it's not exclusively one type."
+}, {
+    question: "Typical compression ratio of Otto cycle is",
+    options: [
+        "6",
+        "8",
+        "10",
+        "12"
+    ],
+    correct: 2,
+    explanation: "Modern gasoline engines typically have compression ratios around 10:1."
+}, {
+    question: "If joule Thomson coefficient is equal to zero, then the process will become",
+    options: [
+        "Isentropic",
+        "Isenthalpic",
+        "Isobaric",
+        "Isothermal"
+    ],
+    correct: 1,
+    explanation: "A zero Joule-Thomson coefficient implies no temperature change at constant enthalpy (isenthalpic)."
+}, {
+    question: "If the fluid passed through a nozzle its entropy will:",
+    options: [
+        "Increase",
+        "Decrease",
+        "Remains the same",
+        "None of these"
+    ],
+    correct: 0,
+    explanation: "Friction and irreversibilities in a nozzle cause entropy to increase."
+}, {
+    question: "Refrigerant consisting of mixtures of two or more different chemical compounds, often used individuals as refrigerant for other applications.",
+    options: [
+        "Suspension",
+        "Compound reaction",
+        "Blends",
+        "Mixing of refrigerant"
+    ],
+    correct: 3,
+    explanation: "Blends are mixtures designed to achieve specific thermodynamic properties."
+}, {
+    question: "Pairs of mating stop valves that allow sections of a system to be joined before opening these valves or separated after closing them",
+    options: [
+        "Check valve",
+        "Gate valve",
+        "Safety valve",
+        "Campanion valve"
+    ],
+    correct: 3,
+    explanation: "Companion valves (or service valves) are used for connecting/disconnecting sections safely."
+}, {
+    question: "An enclosed passage way that limits travel to a single path.",
+    options: [
+        "Corridor",
+        "Hallway",
+        "Lobby",
+        "Tunnel"
+    ],
+    correct: 0,
+    explanation: "A corridor is defined as an enclosed passageway for travel."
+}, {
+    question: "For immediate dangerous to life or health (IDHL), the maximum concentration from which unprotected persons are able to escape within _____ without escape-impairing symptoms or irreversible health.",
+    options: [
+        "15 min",
+        "1 min",
+        "20 min",
+        "30 min"
+    ],
+    correct: 3,
+    explanation: "IDLH exposures are defined for a 30-minute escape time without lasting effects."
+}, {
+    question: "The volume as determined from internal dimensions of the container with no allowance for the volume of internal parts.",
+    options: [
+        "Internal allowance",
+        "Internal gross volume",
+        "Internal interference volume",
+        "Internal fits volume"
+    ],
+    correct: 2,
+    explanation: "Internal gross volume is total internal space without subtracting internal components."
+}, {
+    question: "A waiting room or large hallway serving as a waiting room",
+    options: [
+        "Terrace",
+        "Rest room",
+        "Compound room",
+        "Lobby"
+    ],
+    correct: 3,
+    explanation: "A lobby is a large entrance hall or waiting area."
+}, {
+    question: "A continuous and unobstructed path of travel from any point in a building or structure to a public way",
+    options: [
+        "Average of aggress",
+        "Mean of aggress",
+        "Hallway of aggress",
+        "Pathway of aggress"
+    ],
+    correct: 0,
+    explanation: "Means of egress is the correct term for an unobstructed exit path."
+}, {
+    question: "Any device or portion of the equipment used to increase refrigerant pressure",
+    options: [
+        "Pressure relief device",
+        "Pressure-imposing element",
+        "Pressure lift device",
+        "Pressure limiting device"
+    ],
+    correct: 1,
+    explanation: "Pressure-imposing elements, like compressors, increase refrigerant pressure."
+}, {
+    question: "The quantity of refrigerant stored at some point is the refrigeration system for operational, service, or standby purposes/",
+    options: [
+        "Pressure vessel",
+        "Pumpdown charge",
+        "Liquid receiver",
+        "Accumulator"
+    ],
+    correct: 2,
+    explanation: "Liquid receivers store refrigerant for system needs."
+}, {
+    question: "Secondary refrigerant is a liquid used for the transmission of heat, without a change of state, and having no flash point or a flash point above ______ as determined from ASTM",
+    options: [
+        "150 F",
+        "160 F",
+        "180 F",
+        "200 F"
+    ],
+    correct: 3,
+    explanation: "Secondary refrigerants (brines) typically have flash points above 200°F for safety."
+}, {
+    question: "A service valve for dual pressure-relief devices that allows using one device while isolating the other from the system, maintaining one valve in operation at all times.",
+    options: [
+        "Three-way valve",
+        "Two-way valve",
+        "One-way valve",
+        "Four-way valve"
+    ],
+    correct: 0,
+    explanation: "Three-way valves can switch between two relief devices."
+}, {
+    question: "Tubing that is unenclosed and therefore exposed to crushing, abrasion, puncture, or similar damage after installation.",
+    options: [
+        "Protected tubing",
+        "Bare tubing",
+        "Open tubing",
+        "Unprotected tubing"
+    ],
+    correct: 3,
+    explanation: "Unprotected tubing lacks shielding and is vulnerable to damage."
+}, {
+    question: "Refers to blends comprising multiple components of different volatile that, when used in refrigeration cycles, change volumetric composition and saturation temperature as they evaporate (boil) or condense at constant pressure.",
+    options: [
+        "Zeolite",
+        "Blending",
+        "Composition",
+        "Zeotropic"
+    ],
+    correct: 0,
+    explanation: "Zeotropic blends exhibit temperature glide during phase change due to differing volatilities."
+}, {
+    question: "Is a premises or that of a premise from which, because they are disabled, debilitated, or confined, occupants cannot readily leave without the assistance of others",
+    options: [
+        "Institutional occupancy",
+        "Public assembly occupance",
+        "Residential occupancy",
+        "Commercial occupancy"
+    ],
+    correct: 0,
+    explanation: "Institutional occupancies house individuals needing assistance for evacuation."
+}, {
+    question: "Is one in which a secondary coolant is in direct contact with the air or other substance to be cooled or heated.",
+    options: [
+        "Double indirect open spray system",
+        "Indirect open spray system",
+        "Indirect closed system",
+        "Indirected, verted closed system"
+    ],
+    correct: 1,
+    explanation: "Indirect open spray systems allow direct contact between coolant and air for heat transfer."
+}, {
+    question: "Refrigerant number R-744 is",
+    options: [
+        "Butane",
+        "Carbon monoxide",
+        "Propane",
+        "Carbon dioxide"
+    ],
+    correct: 3,
+    explanation: "R-744 is carbon dioxide, a natural refrigerant."
+}, {
+    question: "Refrigerant number R-1150 is",
+    options: [
+        "Propylene",
+        "Ethene",
+        "Ethane",
+        "Methyl formate"
+    ],
+    correct: 3,
+    explanation: "R-1150 is ethene (ethylene)."
+}, {
+    question: "Refrigerant R-40 is",
+    options: [
+        "Chlorodifluoromethane",
+        "Difluoromenthane",
+        "Ammonia",
+        "Chloromethane"
+    ],
+    correct: 0,
+    explanation: "R-40 is chloromethane (methyl chloride)."
+}, {
+    question: "When the air duct system serves several enclosed spaces, the permissible quantity of refrigerant in the system shall not exceed the amount determined by using the total volume of those spaces in which the airflow cannot be reduced to less than ____ of its maximum when the fan is operating",
+    options: [
+        "One-quarter",
+        "One half-quarter",
+        "Three-quarter",
+        "One-fourth-quarter"
+    ],
+    correct: 1,
+    explanation: "Safety codes often specify airflow cannot be reduced below one-quarter (25%) for refrigerant limits."
+}, {
+    question: "The space above a suspended ceiling shall not be included in calculating the permissible quantity of refrigerant in the system unless such space is continuous and is part of the air return system",
+    options: [
+        "Partition",
+        "Plenums",
+        "Separator",
+        "Plate divider"
+    ],
+    correct: 2,
+    explanation: "Plenums are spaces used for air circulation; they are considered if part of the return system."
+}, {
+    question: "Which of the following is not a possible location of service valve?",
+    options: [
+        "Suction of compressor",
+        "Discharge of compressor",
+        "Outlet of liquid receiver",
+        "Outlet of condenser"
+    ],
+    correct: 3,
+    explanation: "Service valves are typically not installed at the condenser outlet; they are on compressor and receiver lines."
+}, {
+    question: "A coil in series with evaporator that is use to prevent the liquid refrigerant entering the compressor",
+    options: [
+        "Accumulator",
+        "Liquid superheater",
+        "Drier loop",
+        "Liquid suction heat exchanger"
+    ],
+    correct: 0,
+    explanation: "Accumulators trap liquid refrigerant before it enters the compressor."
+}, {
+    question: "A type of valve connected from discharge of compressor directly to suction that is normally closed and will open automatically only if there is high discharge pressure",
+    options: [
+        "Check valve",
+        "Solenoid valve",
+        "King valve",
+        "Relief valve"
+    ],
+    correct: 3,
+    explanation: "Pressure relief valves open to vent high discharge pressure to the suction side."
+}, {
+    question: "Use to increase the capacity of condenser",
+    options: [
+        "Water regulating valve",
+        "Desuperheating coils",
+        "Liquid-suction heat exchanger",
+        "Condenser heating coils"
+    ],
+    correct: 2,
+    explanation: "Desuperheating coils remove superheat, increasing effective condenser capacity."
+}, {
+    question: "Is use to subcooled the refrigerant from the condenser",
+    options: [
+        "Liquid subcooler",
+        "Condenser subcooler",
+        "Desuperheating coils",
+        "Liquid receiver"
+    ],
+    correct: 0,
+    explanation: "Liquid subcoolers cool refrigerant below condensation temperature after the condenser."
+}, {
+    question: "Which of the following is NOT a part of low pressure side in refrigeration system?",
+    options: [
+        "Compressor",
+        "Condenser",
+        "Liquid line",
+        "Suction line"
+    ],
+    correct: 1,
+    explanation: "The condenser is on the high-pressure side."
+}, {
+    question: "Which of the following is NOT a part of high pressure side in refrigeration system?",
+    options: [
+        "Compressor",
+        "Condenser",
+        "Liquid line",
+        "Suction line"
+    ],
+    correct: 3,
+    explanation: "The suction line is on the low-pressure side."
+}, {
+    question: "Which of the following is NOT a part of condensing unit?",
+    options: [
+        "Compressor",
+        "Discharge line",
+        "Condenser",
+        "Liquid line"
+    ],
+    correct: 1,
+    explanation: "Condensing units typically include compressor and condenser, but discharge line is connecting piping."
+}, {
+    question: "By subcooling the refrigerant in refrigeration system, the compressor power per unit mass will",
+    options: [
+        "Increase",
+        "Decrease",
+        "Remains the same",
+        "None of these"
+    ],
+    correct: 0,
+    explanation: "Subcooling increases refrigeration effect but can slightly increase compressor work per unit mass."
+}, {
+    question: "Superheating the refrigerant in refrigeration system without useful cooling, the refrigeration effect per unit mass will",
+    options: [
+        "Increase",
+        "Decrease",
+        "Remains the same",
+        "None of these"
+    ],
+    correct: 1,
+    explanation: "Superheating without useful cooling reduces the net refrigeration effect per unit mass."
+}, {
+    question: "By subcooling the refrigerant in refrigeration system, the specific volume at compressor suction will",
+    options: [
+        "Increase",
+        "Decrease",
+        "Remains the same",
+        "None of these"
+    ],
+    correct: 2,
+    explanation: "Subcooling occurs after the condenser and does not affect suction specific volume directly."
+}, {
+    question: "Pressure loss due to friction at the condenser, the compressor power per unit mass will",
+    options: [
+        "Increase",
+        "Decrease",
+        "Remains the same",
+        "None of these"
+    ],
+    correct: 0,
+    explanation: "Friction losses increase compressor work to overcome the pressure drop."
+}, {
+    question: "Which of the following is NOT a type of air-cooled condenser?",
+    options: [
+        "Shell and tube",
+        "Natural draft",
+        "Forced draft",
+        "Induced draft"
+    ],
+    correct: 0,
+    explanation: "Shell and tube condensers are water-cooled, not air-cooled."
+}, {
+    question: "A type of refrigerant control typically used in household refrigeration",
+    options: [
+        "Thermostatic expansion valve",
+        "Automatic expansion valve",
+        "Capillary tube",
+        "High side float"
+    ],
+    correct: 2,
+    explanation: "Capillary tubes are simple, fixed restrictors common in household refrigerators."
+}, {
+    question: "Type of condenser that operates like a cooling water",
+    options: [
+        "Air-cooled condenser",
+        "Evaporative condenser",
+        "Shell and tube condenser",
+        "Water cooled condenser"
+    ],
+    correct: 1,
+    explanation: "Evaporative condensers use water evaporation to reject heat, similar to cooling towers."
+}, {
+    question: "The major problem of heat pump is",
+    options: [
+        "Refrigerant used",
+        "Outside air",
+        "Supply air",
+        "Frosting"
+    ],
+    correct: 3,
+    explanation: "Frost buildup on outdoor coils in heating mode reduces efficiency and requires defrosting."
+}, {
+    question: "Dominant refrigerant used in commercial refrigeration system",
+    options: [
+        "R11",
+        "R22",
+        "R12",
+        "R502"
+    ],
+    correct: 2,
+    explanation: "R22 was historically dominant in commercial systems before phase-outs."
+}, {
+    question: "Cascade refrigerant system are connected in",
+    options: [
+        "Series",
+        "Parallel",
+        "Series-parallel",
+        "Parallel"
+    ],
+    correct: 0,
+    explanation: "Cascade systems connect two refrigeration cycles in series for very low temperatures."
+}, {
+    question: "Is use to heat up the solution partially before entering the generator in absorption refrigeration system",
+    options: [
+        "Rectifier",
+        "Absorber",
+        "Regenerator",
+        "Pump"
+    ],
+    correct: 2,
+    explanation: "Regenerators (or solution heat exchangers) improve efficiency by preheating the solution."
+}, {
+    question: "The COP of actual absorption refrigeration system is usually",
+    options: [
+        "Less than 1",
+        "Less than 2",
+        "Less than 3",
+        "Less than 4"
+    ],
+    correct: 1,
+    explanation: "Actual absorption systems often have COPs below 2 due to heat losses and irreversibilities."
+}, {
+    question: "Sight glass is often located at",
+    options: [
+        "Discharge line",
+        "Liquid line",
+        "Between condenser and liquid receiver",
+        "Suction line"
+    ],
+    correct: 1,
+    explanation: "Sight glasses are placed in the liquid line to check refrigerant condition and moisture."
+}, {
+    question: "Use to detects a vibration in current caused by the ionization of decomposed refrigerant between two opposite charged platinum electrodes",
+    options: [
+        "Electronic detector",
+        "Halide torch",
+        "Bubble method",
+        "Pressurizing"
+    ],
+    correct: 0,
+    explanation: "Electronic leak detectors sense ionized refrigerant particles."
+}, {
+    question: "The ability of oil to mix with refrigerants",
+    options: [
+        "Carbonization",
+        "Purging",
+        "Mixing",
+        "Miscibility"
+    ],
+    correct: 3,
+    explanation: "Miscibility refers to the oil and refrigerant mixing uniformly."
+}, {
+    question: "Joints and all refrigerants-containing parts of a refrigerating system located in an air duct carrying conditioned air to and from an occupied space shall be constructed to withstand a temperature of ____ without leakage into the airstream.",
+    options: [
+        "550F",
+        "600F",
+        "650F",
+        "700F"
+    ],
+    correct: 2,
+    explanation: "Safety codes often require duct components to withstand 650°F to prevent refrigerant release during fires."
+}, {
+    question: "Refrigerant piping crossing an open space that affords passageway in any building shall be not loss than ______ above the floor unless the piping is located against the ceiling of such space and is permitted by the authority having jurisdiction",
+    options: [
+        "2.2 m",
+        "3.2 m",
+        "4.2 m",
+        "5.2 m"
+    ],
+    correct: 1,
+    explanation: "Piping must be high enough (e.g., 2.2 m) to avoid obstructions in passageways."
+}, {
+    question: "Methyl chloride shall not be in contact with",
+    options: [
+        "Aluminum",
+        "Zinc",
+        "Magnesium",
+        "All of these"
+    ],
+    correct: 3,
+    explanation: "Methyl chloride reacts with aluminum, zinc, and magnesium."
+}, {
+    question: "Shall not be in contact with any halogenated refrigerants",
+    options: [
+        "Aluminum",
+        "Zinc",
+        "Magnesium",
+        "All of these"
+    ],
+    correct: 2,
+    explanation: "Halogenated refrigerants can react with magnesium."
+}, {
+    question: "Are suitable for use in ammonia system",
+    options: [
+        "Copper",
+        "Aluminum and its alloy",
+        "Plastic",
+        "Cast iron"
+    ],
+    correct: 0,
+    explanation: "Ammonia is compatible with steel and cast iron, but not copper or its alloys."
+}, {
+    question: "In a pressure-relief device is used to protect a pressure vessel having an inside dimension of 6 in or less, the ultimate strength of the pressure vessel so protected shall be sufficient to withstand a pressure at least ____ the design pressure",
+    options: [
+        "2 times",
+        "3 times",
+        "4 times",
+        "5 times"
+    ],
+    correct: 3,
+    explanation: "Small pressure vessels often require a 5x safety factor for ultimate strength."
+}, {
+    question: "Seats and discs shall be limited in distortion, by pressure or other cause, to set pressure change of not more than ____ in a span of five years.",
+    options: [
+        "1%",
+        "5%",
+        "10%",
+        "50%"
+    ],
+    correct: 2,
+    explanation: "Safety valve components must maintain set pressure within 10% over five years."
+}, {
+    question: "Liquid receivers, if used or parts of a system designed to receive the refrigerant change during pumpdown charge. The liquid shall not occupy more than ____ of the volume when temperature of the refrigerant is 90F",
+    options: [
+        "80%",
+        "85%",
+        "90%",
+        "95%"
+    ],
+    correct: 3,
+    explanation: "Liquid receivers are filled to no more than 95% to allow for thermal expansion."
+}, {
+    question: "The discharge line (B4) shall be vented to the atmosphere through a ____ fitted to its upper extremity.",
+    options: [
+        "Nozzle",
+        "Convergent-divergent nozzle",
+        "Pipe",
+        "Diffuser"
+    ],
+    correct: 2,
+    explanation: "Discharge lines often vent through a simple pipe or stack."
+}, {
+    question: "Convert fossil fuels into the shaft work",
+    options: [
+        "Nuclear power plant",
+        "Gas turbine power plant",
+        "Dendrothermal power plant",
+        "Thermal power plant"
+    ],
+    correct: 3,
+    explanation: "Thermal power plants burn fossil fuels to produce shaft work via steam or gas turbines."
+}, {
+    question: "Ultimate strength drops by 30% as steam temperature raises from ____ for unalloyed steel",
+    options: [
+        "300 to 400 c",
+        "400 to 500 c",
+        "600 to 700 c",
+        "700 to 800 c"
+    ],
+    correct: 0,
+    explanation: "Unalloyed steel strength decreases significantly between 300°C and 400°C."
+}, {
+    question: "Recent practice limits steam temperature to",
+    options: [
+        "438 c",
+        "538 c",
+        "648 c",
+        "738 c"
+    ],
+    correct: 2,
+    explanation: "Modern supercritical plants often limit steam temperatures to around 648°C for material reasons."
+}, {
+    question: "In a closed feed water heater, the feed water pass through",
+    options: [
+        "Inside the tube",
+        "Outside the tube",
+        "Inside the shell",
+        "Outside the shell"
+    ],
+    correct: 0,
+    explanation: "In closed heaters, feedwater typically flows inside tubes while steam condenses outside."
+}, {
+    question: "Is use if extracted steam upon condensation gets subcooled",
+    options: [
+        "Trap",
+        "Deaerator",
+        "Filter",
+        "Drain cooler"
+    ],
+    correct: 3,
+    explanation: "Drain coolers recover heat from subcooled condensate."
+}, {
+    question: "Needs only single pump regardless of number of heaters",
+    options: [
+        "Open heater",
+        "Closed heater",
+        "Mono heater",
+        "Regenerative heater"
+    ],
+    correct: 0,
+    explanation: "Open (direct-contact) heaters only require one pump for feedwater after the heater."
+}, {
+    question: "Is also known as deaerator",
+    options: [
+        "Open heater",
+        "Closed heater",
+        "Reheat heater",
+        "Regenerative heater"
+    ],
+    correct: 0,
+    explanation: "Deaerators are a type of open feedwater heater that removes dissolved gases."
+}, {
+    question: "Dissolve gases like _____ makes water corrosive react with metal to form iron oxide",
+    options: [
+        "O2 and N2",
+        "O2 and CO",
+        "O2 and CO2",
+        "N2 and SO2"
+    ],
+    correct: 2,
+    explanation: "Oxygen and carbon dioxide in water cause corrosion and oxide formation."
+            }
+        ];
+
+        // The program automatically counts the questions - no need to manually update the count!
+        // To add more questions, simply add more objects to the quizData array above
+        
+        // Utility functions for shuffling
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+        
+        function shuffleOptions(question) {
+            const shuffledQuestion = {...question};
+            const options = [...question.options];
+            const correctAnswer = options[question.correct];
+            
+            // Shuffle the options
+            const shuffledOptions = shuffleArray(options);
+            
+            // Find the new position of the correct answer
+            const newCorrectIndex = shuffledOptions.indexOf(correctAnswer);
+            
+            shuffledQuestion.options = shuffledOptions;
+            shuffledQuestion.correct = newCorrectIndex;
+            
+            return shuffledQuestion;
+        }
+
+        // DOM elements
+        const quizContainer = document.getElementById('quiz');
+        const resultsContainer = document.getElementById('results');
+        const questionElement = document.getElementById('question');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackElement = document.getElementById('feedback');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const restartBtn2 = document.getElementById('restart-btn-2');
+        const currentQuestionElement = document.getElementById('current-question');
+        const scoreElement = document.getElementById('score');
+        const timerElement = document.getElementById('timer');
+        const progressElement = document.getElementById('quiz-progress');
+        const finalScoreElement = document.getElementById('final-score');
+        const percentageElement = document.getElementById('percentage');
+        const correctAnswersElement = document.getElementById('correct-answers');
+        const incorrectAnswersElement = document.getElementById('incorrect-answers');
+        const attemptedElement = document.getElementById('attempted');
+        const timeSpentElement = document.getElementById('time-spent');
+        const qNumElement = document.getElementById('q-num');
+        const qTotalElement = document.getElementById('q-total');
+        const totalQuestionsElement = document.getElementById('total-questions');
+        const footerQuestionCount = document.getElementById('footer-question-count');
+        const shuffleToggle = document.getElementById('shuffle-toggle');
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        let quizCompleted = false;
+        let startTime = new Date();
+        let timerInterval;
+        let shuffledQuestions = [];
+        let shuffleEnabled = true;
+
+        // Initialize the quiz
+        function initQuiz() {
+            // Automatically count and display total questions
+            const totalQuestions = quizData.length;
+            qTotalElement.textContent = totalQuestions;
+            totalQuestionsElement.textContent = totalQuestions;
+            footerQuestionCount.textContent = totalQuestions;
+            
+            // Initialize user answers array
+            userAnswers = Array(totalQuestions).fill(null);
+            
+            // Apply shuffle if enabled
+            shuffleEnabled = shuffleToggle.checked;
+            prepareQuestions();
+            
+            startTimer();
+            loadQuestion();
+            
+            // Event listeners
+            prevBtn.addEventListener('click', showPreviousQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            submitBtn.addEventListener('click', showResults);
+            restartBtn.addEventListener('click', restartQuiz);
+            restartBtn2.addEventListener('click', restartQuiz);
+            shuffleToggle.addEventListener('change', toggleShuffle);
+        }
+        
+        // Prepare questions based on shuffle setting
+        function prepareQuestions() {
+            if (shuffleEnabled) {
+                // Shuffle the questions
+                shuffledQuestions = shuffleArray(quizData);
+                
+                // Also shuffle options within each question
+                shuffledQuestions = shuffledQuestions.map(question => shuffleOptions(question));
+            } else {
+                // Use original order
+                shuffledQuestions = [...quizData];
+            }
+        }
+        
+        // Toggle shuffle functionality
+        function toggleShuffle() {
+            shuffleEnabled = shuffleToggle.checked;
+            
+            // Only reshuffle if quiz hasn't started yet
+            if (currentQuestionIndex === 0 && userAnswers.every(answer => answer === null)) {
+                prepareQuestions();
+                loadQuestion();
+            }
+        }
+
+        // Start the timer
+        function startTimer() {
+            startTime = new Date();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        // Update the timer display
+        function updateTimer() {
+            const currentTime = new Date();
+            const timeDiff = Math.floor((currentTime - startTime) / 1000);
+            const minutes = Math.floor(timeDiff / 60);
+            const seconds = timeDiff % 60;
+            timerElement.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }
+
+        // Load the current question
+        function loadQuestion() {
+            // Reset UI state
+            feedbackElement.style.display = 'none';
+            feedbackElement.className = 'feedback';
+            
+            // Update question number and progress
+            const totalQuestions = shuffledQuestions.length;
+            qNumElement.textContent = currentQuestionIndex + 1;
+            currentQuestionElement.textContent = `${currentQuestionIndex + 1} / ${totalQuestions}`;
+            progressElement.style.width = `${((currentQuestionIndex + 1) / totalQuestions) * 100}%`;
+            
+            // Display the question
+            const question = shuffledQuestions[currentQuestionIndex];
+            questionElement.textContent = question.question;
+            
+            // Display the options
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                if (userAnswers[currentQuestionIndex] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                // If the quiz is completed, show correct/incorrect answers
+                if (quizCompleted && userAnswers[currentQuestionIndex] !== null) {
+                    if (index === question.correct) {
+                        optionElement.classList.add('correct');
+                    } else if (index === userAnswers[currentQuestionIndex] && index !== question.correct) {
+                        optionElement.classList.add('incorrect');
+                    }
+                }
+                
+                optionElement.innerHTML = `
+                    <div class="option-label">${String.fromCharCode(65 + index)}</div>
+                    <div class="option-text">${option}</div>
+                `;
+                
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Update button states
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.style.display = currentQuestionIndex === shuffledQuestions.length - 1 ? 'none' : 'block';
+            submitBtn.style.display = currentQuestionIndex === shuffledQuestions.length - 1 ? 'block' : 'none';
+            
+            // If user already answered this question, show feedback
+            if (userAnswers[currentQuestionIndex] !== null) {
+                showFeedback();
+            }
+        }
+
+        // Handle option selection
+        function selectOption(optionIndex) {
+            if (quizCompleted) return;
+            
+            // Mark the selected option
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            options[optionIndex].classList.add('selected');
+            
+            // Save the user's answer
+            userAnswers[currentQuestionIndex] = optionIndex;
+            
+            // Check if answer is correct
+            const isCorrect = optionIndex === shuffledQuestions[currentQuestionIndex].correct;
+            
+            // Update score if this is the first time answering this question
+            const previousAnswer = userAnswers[currentQuestionIndex];
+            if (isCorrect && previousAnswer !== shuffledQuestions[currentQuestionIndex].correct) {
+                score++;
+                scoreElement.textContent = score;
+            } else if (!isCorrect && previousAnswer === shuffledQuestions[currentQuestionIndex].correct) {
+                // If they had it right before and now changed to wrong, decrease score
+                score--;
+                scoreElement.textContent = score;
+            }
+            
+            // Show feedback
+            showFeedback();
+        }
+
+        // Show feedback for the current question
+        function showFeedback() {
+            const question = shuffledQuestions[currentQuestionIndex];
+            const userAnswer = userAnswers[currentQuestionIndex];
+            
+            if (userAnswer === null) return;
+            
+            const isCorrect = userAnswer === question.correct;
+            
+            // Update option colors
+            const options = document.querySelectorAll('.option');
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === userAnswer && !isCorrect) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            // Show feedback message
+            feedbackElement.textContent = isCorrect 
+                ? `Correct! ${question.explanation}` 
+                : `Incorrect. The correct answer is: ${question.options[question.correct]}. ${question.explanation}`;
+            
+            feedbackElement.className = isCorrect ? 'feedback correct-feedback' : 'feedback incorrect-feedback';
+            feedbackElement.style.display = 'block';
+        }
+
+        // Show the next question
+        function showNextQuestion() {
+            if (currentQuestionIndex < shuffledQuestions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        }
+
+        // Show the previous question
+        function showPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        // Show the results
+        function showResults() {
+            quizCompleted = true;
+            clearInterval(timerInterval);
+            
+            // Calculate final score
+            const correctAnswers = userAnswers.reduce((count, answer, index) => {
+                return count + (answer === shuffledQuestions[index].correct ? 1 : 0);
+            }, 0);
+            
+            const totalQuestions = shuffledQuestions.length;
+            const percentage = Math.round((correctAnswers / totalQuestions) * 100);
+            const timeSpent = timerElement.textContent;
+            
+            // Update results display
+            finalScoreElement.textContent = `${correctAnswers}/${totalQuestions}`;
+            percentageElement.textContent = `${percentage}%`;
+            correctAnswersElement.textContent = correctAnswers;
+            incorrectAnswersElement.textContent = totalQuestions - correctAnswers;
+            attemptedElement.textContent = userAnswers.filter(answer => answer !== null).length;
+            timeSpentElement.textContent = timeSpent;
+            
+            // Update the score circle with animation
+            const scoreCircle = document.querySelector('.score-circle');
+            scoreCircle.style.background = `conic-gradient(#28a745 0% ${percentage}%, #e9ecef ${percentage}% 100%)`;
+            
+            // Hide quiz, show results
+            quizContainer.style.display = 'none';
+            resultsContainer.style.display = 'block';
+        }
+
+        // Restart the quiz
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = Array(quizData.length).fill(null);
+            quizCompleted = false;
+            
+            // Reset UI
+            scoreElement.textContent = '0';
+            quizContainer.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            
+            // Re-prepare questions (in case shuffle setting changed)
+            prepareQuestions();
+            
+            // Restart timer
+            clearInterval(timerInterval);
+            startTimer();
+            
+            // Reload first question
+            loadQuestion();
+        }
+
+        // Initialize the quiz when page loads
+        document.addEventListener('DOMContentLoaded', initQuiz);
+        
+        // Function to add a new question to the quiz
+        // You can call this function from the browser console to add questions dynamically
+        window.addQuestion = function(question, options, correctIndex, explanation) {
+            quizData.push({
+                question: question,
+                options: options,
+                correct: correctIndex,
+                explanation: explanation
+            });
+            
+            // Update the display with the new count
+            const totalQuestions = quizData.length;
+            qTotalElement.textContent = totalQuestions;
+            totalQuestionsElement.textContent = totalQuestions;
+            footerQuestionCount.textContent = totalQuestions;
+            
+            // If quiz is running, update the userAnswers array
+            if (userAnswers.length < totalQuestions) {
+                userAnswers.push(null);
+            }
+            
+            console.log(`Question added successfully! Total questions: ${totalQuestions}`);
+            return totalQuestions;
+        };
+    </script>
+</body>
+</html>
